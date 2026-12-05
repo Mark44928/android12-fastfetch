@@ -1,5 +1,9 @@
 # android12-fastfetch
 
+[![CI](https://github.com/Mark44928/android12-fastfetch/actions/workflows/ci.yml/badge.svg)](https://github.com/Mark44928/android12-fastfetch/actions/workflows/ci.yml)
+[![Pages](https://github.com/Mark44928/android12-fastfetch/actions/workflows/pages.yml/badge.svg)](https://github.com/Mark44928/android12-fastfetch/actions/workflows/pages.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Fastfetch](https://img.shields.io/badge/fastfetch-config-5e5ce6)
 ![Android 12](https://img.shields.io/badge/Android-12-3DDC84?logo=android&logoColor=white)
