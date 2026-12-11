@@ -22,8 +22,6 @@ A [Fastfetch](https://github.com/fastfetch-cli/fastfetch) config tuned for **And
 
 ## Screenshots
 
-![android12-fastfetch site (live)](docs/screenshot-web.png)
-
 ![fastfetch render](docs/screenshot-term.png)
 
 ## What's included
