@@ -18,6 +18,14 @@ A [Fastfetch](https://github.com/fastfetch-cli/fastfetch) config tuned for **And
 <img src="docs/fastfetch-data.png" width="900" alt="android12-fastfetch with the full data layout and no logo"/>
 <img src="docs/fastfetch-minimal.png" width="900" alt="android12-fastfetch minimal preset"/>
 
+<!-- screenshots -->
+
+## Screenshots
+
+![android12-fastfetch site (live)](docs/screenshot-web.png)
+
+![fastfetch render](docs/screenshot-term.png)
+
 ## What's included
 
 - `config.jsonc` — the Fastfetch config (JSONC, comments allowed)
