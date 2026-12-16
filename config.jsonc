@@ -1,7 +1,7 @@
 {
     // Pinned to a release tag (not the moving `dev` branch) so schema drift
-    // can never silently invalidate this config. Tested on 2.71.0.
-    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/2.71.0/doc/json_schema.json",
+    // can never silently invalidate this config. Tested on 2.72.0.
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/2.72.0/doc/json_schema.json",
     "logo": {
         "type": "file",
         "source": "~/ascii.txt",
@@ -29,7 +29,10 @@
         {
             "type": "version",
             "key": "╔═══════════════╦═{$5}╗\u001b[41D",
-            "format": "\u001b[1m{#keys} {1} - {2} "
+            // Named placeholders ({project-name}, {version}) — the numeric
+            // ones ({1}, {2}) this used to have are deprecated and can shift
+            // between fastfetch releases.
+            "format": "\u001b[1m{#keys} {project-name} - {version} "
         },
         {
             "type": "os",
@@ -70,20 +73,27 @@
             "format": "{##689d6a} Hardware "
         },
         {
-            "type": "chassis",
-            // Similar structure but with cyan color formatting:
-            // │{##458588}│             - Left border with cyan color
-            //  {icon}               - Chassis icon
-            //  Chassis             - Fixed label text
-            // │{$4}│{#keys}║{$2}    - Positioning and borders for value area
-            "key": "║{##458588}│ {icon}  Chassis   │{$4}│{#keys}║{$2}"
+            // Replaces the old Chassis row: chassis types come from DMI and
+            // render nothing on Android, where fastfetch silently skips the
+            // whole row. "host" gives the device product name (e.g.
+            // "MyPhone myT10") and "board" the SoC board name — both render
+            // on phones and desktops alike.
+            "type": "host",
+            "key": "║{##458588}│ {icon}  Device    │{$4}│{#keys}║{$2}"
         },
         {
-            // New — running kernel (uname -r) beside the chassis model.
+            "type": "board",
+            "key": "║{##458588}│ {icon}  Board     │{$4}│{#keys}║{$2}"
+        },
+        {
+            // Running kernel (uname -r) beside the board model.
             "type": "kernel",
             "key": "║{##458588}│ {icon}  Kernel   │{$4}│{#keys}║{$2}"
         },
         {
+            // RAM/SWAP percentages are colored automatically by fastfetch
+            // (green/yellow/red against the default thresholds) — visible in
+            // an interactive terminal; --pipe disables colors by design.
             "type": "memory",
             "key": "║{##458588}│ {icon}  RAM       │{$4}│{#keys}║{$2}"
         },
@@ -104,8 +114,8 @@
             "key": "║{##458588}│ {icon}  Processes│{$4}│{#keys}║{$2}"
         },
         {
-            // New — 1/5/15-minute load averages (the Uptime/Login rows below
-            // already cover uptime and logged-in users).
+            // 1/5/15-minute load averages; the Uptime row in the System
+            // section below covers time since boot.
             "type": "loadavg",
             "key": "║{##458588}│ {icon}  Load     │{$4}│{#keys}║{$2}"
         },
@@ -116,7 +126,19 @@
         {
             "type": "disk",
             "key": "║{##458588}│ {icon}  Disk      │{$4}│{#keys}║{$2}",
-            "format": "{size-used} \/ {size-total} ({size-percentage}) - {filesystem}",
+            // The {size-percentage-bar} placeholder draws a 10-cell usage
+            // bar; the percent option below colors its segments
+            // green/yellow/red against those thresholds (colors only show
+            // in an interactive terminal — --pipe disables colors by
+            // design). The bar keeps the value at 42 of the 47 available
+            // columns, so dropping the old "- {filesystem}" suffix buys
+            // headroom for growing sizes.
+            "format": "{size-percentage-bar} {size-used} \/ {size-total} ({size-percentage})",
+            "percent": {
+                "type": 3,
+                "green": 30,
+                "yellow": 70
+            },
             // Defaults work everywhere. To include an SD card instead of (or
             // in addition to) internal storage, discover its mount point with
             // `ls /storage/emulated` + `ls /storage` and add it here, e.g.
@@ -128,18 +150,26 @@
             "key": "║{##458588}│ {icon}  Battery   │{$4}│{#keys}║{$2}"
         },
         {
+            // Camera array — one row per camera (renders on this phone; the
+            // rows simply disappear on machines without cameras, the same
+            // graceful degradation every detection-based module has).
+            "type": "camera",
+            "key": "║{##458588}│ {icon}  Camera    │{$4}│{#keys}║{$2}"
+        },
+        {
             "type": "custom",
             "key": "║{##458588}└──────────────┴{$1}┘{#keys}║",
             "format": ""
         },
 
         // Desktop section with green color theme.
-        // NOTE: the rows below (Session, Display, WM Theme, Icons, Terminal
-        // Font, Terminal Theme, X11 Backend) are only meaningful under
-        // Termux:X11 — in a plain Termux shell fastfetch has nothing to detect
-        // and prints "Unknown" for them. Delete this section if you never use
-        // X11. The schema conditionals already gate the POSIX/Windows variants
-        // of the command modules further down.
+        // Wi-Fi, DNS and Local IP render everywhere; Session, Display,
+        // Themes and Icons also work in a plain Termux shell (Android
+        // reports WindowManager, the framebuffer and the GTK themes).
+        // Only the X11 Backend row prints "Unknown" outside Termux:X11 —
+        // delete that one row if you never use X11. The schema
+        // conditionals already gate the POSIX/Windows variants of the
+        // command modules further down.
         {
             "type": "custom",
             "key": "║{##8ec07c}┌──────────────┬{$1}┐{#keys}║\u001b[37D",
@@ -147,10 +177,22 @@
         },
         {
             // Android's DE module misreports the firmware string (e.g.
-            // "T10_MYT10_20250804_V3.0"), which breaks the fixed-width table.
-            // A WLAN IP is far more useful on a phone/X11 combo setup.
+            // "T10_MYT10_20250804_V3.0"), which breaks the fixed-width
+            // table. A WLAN IP is far more useful on a phone/X11 combo
+            // setup, so the network stack is Wi-Fi → Local IP → DNS.
+            "type": "wifi",
+            // {signal-quality} already includes the "%" sign; the trimmed
+            // format keeps the value at 27 of the 47 available columns.
+            "key": "║{##8ec07c}│ {icon}  Wi-Fi     │{$4}│{#keys}║{$2}",
+            "format": "{ssid} · {band} GHz · {signal-quality}"
+        },
+        {
             "type": "localip",
             "key": "║{##8ec07c}│ {icon}  Local IP │{$4}│{#keys}║{$2}"
+        },
+        {
+            "type": "dns",
+            "key": "║{##8ec07c}│ {icon}  DNS       │{$4}│{#keys}║{$2}"
         },
         {
             "type": "wm",
@@ -209,6 +251,11 @@
             "key": "║{##b8bb26}│ {icon}  Term Font │{$4}│{#keys}║{$2}"
         },
         {
+            // Queries the terminal for its fg/bg colors (OSC 10/11). The
+            // Termux app answers those queries, so the row renders in an
+            // interactive Termux session; headless runs (--pipe, CI) have no
+            // terminal to answer and fastfetch skips the row — the same
+            // graceful skip as any other detection-based module.
             "type": "terminaltheme",
             "key": "║{##b8bb26}│ {icon}  Colors    │{$4}│{#keys}║{$2}"
         },
@@ -271,8 +318,11 @@
         {
             "type": "command",
             "keyIcon": "",
+            // Strip the "go" prefix `go version` prints (go1.27.5 → 1.27.5)
+            // so the row reads "go 1.27.5" like the other tool rows instead
+            // of the redundant "go go1.27.5".
             "key": "║{##fabd2f}│ {icon}  Go        │{$4}│{#keys}║{$2}",
-            "text": "command -v go >/dev/null 2>&1 && go version | cut -d' ' -f3 || echo 'not installed'",
+            "text": "command -v go >/dev/null 2>&1 && go version | cut -d' ' -f3 | sed 's/^go//' || echo 'not installed'",
             "format": "go {}"
         },
         {
@@ -303,21 +353,22 @@
             "format": ""
         },
 
-        // Uptime section with magenta color theme
+        // System section with magenta color theme: time since boot plus the
+        // init system (pid 1). Replaces the old Login row — the users module
+        // reads utmp, which Android/Termux does not have, so it rendered
+        // nothing (fastfetch skips the whole row) on phones.
         {
             "type": "custom",
             "key": "║{##b16286}┌──────────────┬{$1}┐{#keys}║\u001b[36D",
-            "format": "{##d3869b} Uptime "
+            "format": "{##d3869b} System "
         },
         {
             "type": "uptime",
             "key": "║{##b16286}│ {icon}  Uptime    │{$4}│{#keys}║{$2}"
         },
         {
-            "type": "users",
-            "myselfOnly": true,                               // Only show current user
-            "keyIcon": "",
-            "key": "║{##b16286}│ {icon}  Login     │{$4}│{#keys}║{$2}"
+            "type": "initsystem",
+            "key": "║{##b16286}│ {icon}  Init      │{$4}│{#keys}║{$2}"
         },
 
         {

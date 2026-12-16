@@ -20,8 +20,9 @@ usage() {
 Usage: ./install.sh [options]
 
 Install:
-  --preset NAME  install presets/NAME.jsonc (minimal, greenit, bluney,
-                 yellen, snaktui); same as --minimal/--snaktui for those two
+  --preset NAME  install presets/NAME.jsonc (minimal, dracula, mono,
+                 greenit, bluney, yellen, snaktui); same as
+                 --minimal/--snaktui for those two
   --minimal      install presets/minimal.jsonc instead of the full dashboard
   --snaktui      install presets/snaktui.jsonc instead of the full dashboard
   --dry-run      print what would change
@@ -49,7 +50,7 @@ while [ "$#" -gt 0 ]; do
         --preset)
             [ "$#" -ge 2 ] || die "--preset needs a name (try --help)"
             SOURCE="$REPO_DIR/presets/$2.jsonc"
-            [ -f "$SOURCE" ] || die "unknown preset: $2 (presets: minimal, greenit, bluney, yellen, snaktui)"
+            [ -f "$SOURCE" ] || die "unknown preset: $2 (presets: minimal, dracula, mono, greenit, bluney, yellen, snaktui)"
             SOURCE_SET=1
             shift
             ;;
@@ -156,11 +157,13 @@ if [ "$UNINSTALL" = "1" ]; then
 fi
 
 if [ "$MENU" = "1" ] && [ "$SOURCE_SET" = "0" ] && [ -t 0 ] && [ -t 1 ] && have fzf; then
-    choice=$(printf 'Full dashboard\nMinimal preset\nSnakTUI preset\nGreenit preset\nBluney preset\nYellen preset\nCancel\n' \
+    choice=$(printf 'Full dashboard\nMinimal preset\nDracula preset\nMono preset\nSnakTUI preset\nGreenit preset\nBluney preset\nYellen preset\nCancel\n' \
         | fzf --reverse --height=30% --border --prompt='fastfetch config> ') || choice="Cancel"
     case "$choice" in
         "Full dashboard") ;;
         "Minimal preset") SOURCE="$REPO_DIR/presets/minimal.jsonc" ;;
+        "Dracula preset") SOURCE="$REPO_DIR/presets/dracula.jsonc" ;;
+        "Mono preset") SOURCE="$REPO_DIR/presets/mono.jsonc" ;;
         "SnakTUI preset") SOURCE="$REPO_DIR/presets/snaktui.jsonc" ;;
         "Greenit preset") SOURCE="$REPO_DIR/presets/greenit.jsonc" ;;
         "Bluney preset") SOURCE="$REPO_DIR/presets/bluney.jsonc" ;;

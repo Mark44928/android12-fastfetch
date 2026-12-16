@@ -3,18 +3,16 @@
 [![CI](https://github.com/Mark44928/android12-fastfetch/actions/workflows/ci.yml/badge.svg)](https://github.com/Mark44928/android12-fastfetch/actions/workflows/ci.yml)
 [![Pages](https://github.com/Mark44928/android12-fastfetch/actions/workflows/pages.yml/badge.svg)](https://github.com/Mark44928/android12-fastfetch/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 ![Fastfetch](https://img.shields.io/badge/fastfetch-config-5e5ce6)
 ![Android 12](https://img.shields.io/badge/Android-12-3DDC84?logo=android&logoColor=white)
-![Config version](https://img.shields.io/badge/config%20version-v1.2.0-blue)
+![Config version](https://img.shields.io/badge/config%20version-v1.3.0-blue)
 ![Termux](https://img.shields.io/badge/Termux-ready-000000?logo=termux)
 
-A [Fastfetch](https://github.com/fastfetch-cli/fastfetch) config tuned for **Android 12 / Termux** and native **X11 Termux desktops** (XFCE, MATE, LXQt, …). It draws a fixed-width table with hardware, desktop, terminal, development, and uptime sections, then prints the color palette.
+A [Fastfetch](https://github.com/fastfetch-cli/fastfetch) config tuned for **Android 12 / Termux** and native **X11 Termux desktops** (XFCE, MATE, LXQt, …). It draws a fixed-width table with hardware, desktop, terminal, development, and system sections, then prints the color palette.
 
-<p align="center"><i>Actual <code>fastfetch -c config.jsonc</code> run on the author's Android 12 Termux phone — fixed-width bordered table: hardware → desktop → terminal → development → uptime, with the Gruvbox palette at the bottom. Rendered with <a href="https://github.com/Mark44928/plusafetch/tree/main/scripts/ansi2png.py">plusafetch's <code>ptycapture + ansi2png</code></a> — numpy + Pillow, driven by a pty. Live state, not a template: RAM/battery/uptime drift between invocations.</i></p>
+<p align="center"><i>Actual <code>fastfetch -c config.jsonc</code> run on the author's Android 12 Termux phone — fixed-width bordered table: hardware → desktop → terminal → development → system, with the Gruvbox palette at the bottom. Rendered with <a href="https://github.com/Mark44928/plusafetch/tree/main/scripts/ansi2png.py">plusafetch's <code>ptycapture + ansi2png</code></a> — numpy + Pillow, driven by a pty. Live state, not a template: RAM/battery/uptime drift between invocations.</i></p>
 
-<img src="docs/fastfetch.png" width="900" alt="Fastfetch running in Termux — fixed-width bordered hardware/desktop/terminal/development/uptime table with penguin ASCII logo, Gruvbox palette below"/>
+<img src="docs/fastfetch.png" width="900" alt="Fastfetch running in Termux — fixed-width bordered hardware/desktop/terminal/development/system table with penguin ASCII logo, Gruvbox palette below"/>
 <img src="docs/fastfetch-data.png" width="900" alt="android12-fastfetch with the full data layout and no logo"/>
 <img src="docs/fastfetch-minimal.png" width="900" alt="android12-fastfetch minimal preset"/>
 
@@ -31,10 +29,10 @@ A [Fastfetch](https://github.com/fastfetch-cli/fastfetch) config tuned for **And
 
 ## Requirements
 
-- [fastfetch](https://github.com/fastfetch-cli/fastfetch) — **2.51.0 or newer** (JSONC config format); tested on 2.71.0
+- [fastfetch](https://github.com/fastfetch-cli/fastfetch) — **2.51.0 or newer** (JSONC config format); tested on 2.72.0
 - A terminal with UTF-8, a Nerd Font, and truecolor for the icons and borders
 - On Termux: `pkg install fastfetch` (or build from source)
-- Optional, for the Desktop section: `xdpyinfo` and `xrandr` (missing commands show `Unknown` instead of failing)
+- Optional, for the Desktop section: `xdpyinfo` (when missing, the X11 Backend row shows `Unknown` instead of failing)
 
 > **Before 2.51.0?** The JSONC config format was not stable yet — upgrade with
 > `pkg update && pkg upgrade fastfetch`, or fetch a release build from the
@@ -48,7 +46,7 @@ A [Fastfetch](https://github.com/fastfetch-cli/fastfetch) config tuned for **And
 bash install.sh              # fzf menu when available: full, minimal or SnakTUI
 bash install.sh --minimal    # nine-row preset instead
 bash install.sh --snaktui    # neon SnakTUI palette instead
-bash install.sh --preset greenit  # any presets/*.jsonc (greenit, bluney, yellen)
+bash install.sh --preset greenit  # any presets/*.jsonc (minimal, dracula, mono, greenit, bluney, yellen, snaktui)
 ```
 
 The installer writes `~/.config/fastfetch/config.jsonc` and `~/ascii.txt`,
@@ -81,9 +79,11 @@ disk, date). Run one without replacing your main config:
 fastfetch -c presets/minimal.jsonc --pipe
 ```
 
-Four terminal-theme presets ship alongside it, using the Greenit, Bluney, Yellen and SnakTUI palettes, with matching logo tints:
+Six more presets ship alongside it, each with matching logo tints: `dracula` (dark purple) and `mono` (grayscale) are variants of `minimal`; `greenit`, `bluney`, `yellen` and `snaktui` recolor it with their palettes:
 
 ```bash
+fastfetch -c presets/dracula.jsonc --pipe
+fastfetch -c presets/mono.jsonc --pipe
 fastfetch -c presets/greenit.jsonc --pipe
 fastfetch -c presets/bluney.jsonc --pipe
 fastfetch -c presets/yellen.jsonc --pipe
@@ -102,24 +102,57 @@ fastfetch
 ## Customize
 
 - **Logo** — edit `logo.source` in `config.jsonc`. Set `"type": "builtin"` to use Fastfetch's built-in logos instead. `ascii.txt` is a penguin-style ASCII logo kept in `$HOME` (see its provenance note in [Notes](#notes-and-troubleshooting)).
-- **Disk folders** — edit `"folders"` to match your storage. The default is `/data:/storage/emulated/0` (internal storage, works on every device); run `ls /storage` to discover an SD-card mount point like `/storage/0143-1A2B` and add it, colon-separated.
+- **Disk folders** — edit `"folders"` to match your storage. The default is `/data:/storage/emulated/0` (internal storage, works on every device); run `ls /storage` to discover an SD-card mount point like `/storage/0143-1A2B` and add it, colon-separated. The Disk row also draws a colored usage bar (`{size-percentage-bar}` + `percent.type: 3`, green below 30% / yellow 30–70% / red above 70%); adjust the `percent` thresholds or drop the bar placeholder if you prefer the plain `used / total (pct)` format.
+- **Percent colors** — RAM, SWAP, Disk and Battery percentages are colored automatically by fastfetch (green/yellow/red against thresholds; for Disk the colors land on the usage-bar segments). Colors only show in an interactive terminal: `--pipe` disables colors by design, so gate/CI output is monochrome (the disk bar's block glyphs still print).
 - **Colors** — the config uses Gruvbox hex values. Change the `{##...}` colors to match your theme.
-- **Sections** — remove or comment out modules you do not need (for example `battery`, `gpu`, `localip`, or `wm`).
+- **Sections** — remove or comment out modules you do not need (for example `battery`, `gpu`, `localip`, `wifi`, `camera`, or `wm`). Detection-based modules that find nothing (e.g. `wifi` with Wi-Fi off, `camera` without cameras) skip their row silently — the table stays aligned either way.
 - **Key width** — the cursor constants (`\u001b[47D`, `\u001b[47C`, …) assume a 47-column value block. If you change the labels or width, adjust those constants too.
 
 ## Notes and troubleshooting
 
 - The config is **JSONC**: comments are allowed. Fastfetch accepts it, but strict JSON tools may not.
-- `$schema` is pinned to the **2.71.0 release tag** — bump it (and re-run `fastfetch`) when you upgrade fastfetch, so schema drift cannot silently invalidate the config.
-- In a plain Termux shell the Desktop-section rows (Session, Display, WM Theme, Icons, Terminal Font, Terminal Theme, X11 Backend) print `Unknown` — they are only meaningful under Termux:X11. Delete that section if you never use X11; the command modules inside it already gate themselves with `system` conditionals.
+- **`--pipe` disables colors** (`fastfetch -h` says it outright): key accents, percent colors and the logo tint only appear in an interactive terminal. Use `--pipe` output for structure checks, and a real terminal (or `script -qc 'fastfetch -c config.jsonc' /dev/null`) to see colors.
+- `$schema` is pinned to the **2.72.0 release tag** — bump it (and re-run `fastfetch`) when you upgrade fastfetch, so schema drift cannot silently invalidate the config.
+- In a plain Termux shell only the **X11 Backend** row of the Desktop section prints `Unknown` — Session, Display, Themes and Icons all detect Android correctly (WindowManager, the framebuffer, the GTK themes). Wi-Fi, DNS and Local IP render everywhere. Delete the X11 Backend row if you never use Termux:X11; the command modules inside the config already gate themselves with `system` conditionals.
 - The two GPU rows are intentional: **GPU** is the hardware model, **G-Driver** is the driver/version detail.
-- The **Hardware** section (`RAM`, `CPU`, …) also renders correctly in plain Termux — only the *desktop* rows need X11.
+- The **Hardware** section (`RAM`, `CPU`, …) also renders correctly in plain Termux — only the *X11 Backend* row needs Termux:X11.
+- The Terminal section's **Colors** row asks the terminal for its fg/bg colors (OSC 10/11). The Termux app answers those queries, so it renders in an interactive Termux session; under `--pipe` or other headless runs there is no terminal to answer and fastfetch skips the row (the config prints no dead placeholder either way).
 - `xdpyinfo` comes from `x11-utils` on Debian/Ubuntu or the Termux X11 packages.
 - Long values (CPU model, Terminal Font, Theme strings) can push past the 47-column value block and shift the right border — shorten the terminal font/theme values, or wrap them in a per-module `format` if your device shows misaligned rows.
 - **`ascii.txt` provenance:** the penguin-style logo was assembled by the repo author from ASCII penguin art in the style of the classic `pingu`/`cowsay` lineage; it is a configuration asset covered by the repo's MIT license, not a stock fastfetch logo.
 - The Disk row in the preview assumes the default `/data:/storage/emulated/0` mount points; your `disk` module will print differently if you add a custom `folders` entry.
 
 ## Changelog
+
+### Config v1.3.0
+- **New modules**, each verified to render on Android 12 / Termux:
+  - `Device` (product name) and `Board` (SoC board name) in Hardware — they
+    replace the `Chassis` row, which detects nothing on Android, where
+    fastfetch silently skips the whole row
+  - `Wi-Fi` (SSID · band · signal) and `DNS` beside `Local IP`, completing
+    the network stack
+  - `Camera` — one row per camera (back + front on the author's phone)
+  - `Init` (init system, pid 1) — replaces the `Login` row, whose `users`
+    module needs utmp, which Android/Termux does not have
+- The old one-row **Uptime** section is now a **System** section
+  (Uptime + Init); the section border colors are unchanged
+- **Disk percent bar** — the Disk row draws a colored 10-cell usage bar
+  (`{size-percentage-bar}` with `percent.type: 3`, thresholds 30/70);
+  the old `- {filesystem}` suffix was dropped to keep the value at 42 of
+  the 47 available columns. RAM/SWAP/Battery percentages were already
+  auto-colored by fastfetch
+- **Version row** uses the named `{project-name}`/`{version}` placeholders
+  instead of the deprecated numeric ones
+- **Go row** strips the `go` prefix from `go version` so it reads
+  `go 1.27.5` like the other tool rows (was the redundant `go go1.27.5`)
+- Docs: all seven presets documented (dracula and mono were missing),
+  duplicate License badge removed, `xrandr` dropped from the requirements
+  (the config only invokes `xdpyinfo`), percent-color thresholds described
+  per the schema (green < 30%, yellow 30–70%, red > 70%), and the Colors
+  row's OSC 10/11 behavior documented
+- `$schema`, CI and the Makefile bumped to the **fastfetch 2.72.0** tag
+  (release assets and schema file verified present); CI now also asserts
+  the `Kernel` row renders
 
 ### Config v1.2.0
 - **`Kernel` row** beside Chassis — running kernel release (`uname -r`)

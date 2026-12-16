@@ -2,7 +2,7 @@
     // Minimal companion preset: the same logo and palette, nine rows instead
     // of the full bordered dashboard. Run it directly with:
     //   fastfetch -c presets/minimal.jsonc --pipe
-    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/2.71.0/doc/json_schema.json",
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/2.72.0/doc/json_schema.json",
     "logo": {
         "type": "file",
         "source": "~/ascii.txt",

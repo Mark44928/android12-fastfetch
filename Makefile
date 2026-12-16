@@ -1,6 +1,6 @@
 # android12-fastfetch — Makefile
 # Fastfetch JSONC config + logo. Requires fastfetch >= 2.51; the $schema is
-# pinned to the 2.71.0 tag. The logo loads from $HOME, so copy ascii.txt
+# pinned to the 2.72.0 tag. The logo loads from $HOME, so copy ascii.txt
 # there first (or set FASTFETCH_ASCII_PATH).
 #
 #   make check    config + every preset render via fastfetch --pipe

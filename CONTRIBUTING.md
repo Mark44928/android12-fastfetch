@@ -12,9 +12,10 @@ JSONC config and one ASCII logo — and staying tiny is the point.
 3. **The 47-column value block is load-bearing.** The cursor constants
    (`\u001b[47D`, `\u001b[47C`, …) and the label widths must agree. If you
    change labels or layout, re-check the alignment in a real terminal.
-4. **Preview changes**: README.md shows the fenced <code>--pipe</code> capture
-   of the real output. Regenerate it on a real device whenever the rendered output
-   changes; never check in a screenshot of a different source.
+4. **Preview changes**: README.md shows rendered screenshots of the real
+   output (`docs/*.png`, captured from a real pty run). Regenerate them on a
+   real device whenever the rendered output changes; never check in a
+   screenshot of a different source.
 
 ## Getting started
 
@@ -28,7 +29,8 @@ JSONC config and one ASCII logo — and staying tiny is the point.
 
 ## Sending changes
 
-- One feature or fix per PR. Keep diff small; this repo has ~70 lines total.
+- One feature or fix per PR. Keep diff small; the repo is one JSONC config
+  plus small presets — not a framework.
 - Include a before/after screenshot in the PR description when output changes.
 - Commit style: one imperative line (`fix disk folder path`, `add battery
   module guard`).

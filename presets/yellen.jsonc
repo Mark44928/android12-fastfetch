@@ -3,7 +3,7 @@
     // with the Yellen palette (#F2D14E keys, gold-tinted logo).
     // Run it directly with:
     //   fastfetch -c presets/yellen.jsonc --pipe
-    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/2.71.0/doc/json_schema.json",
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/2.72.0/doc/json_schema.json",
     "logo": {
         "type": "file",
         "source": "~/ascii.txt",

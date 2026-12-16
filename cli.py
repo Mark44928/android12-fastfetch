@@ -37,7 +37,10 @@ def main(argv):
         list_presets()
         return 0
     if cmd == "show":
-        return show(argv[1]) if len(argv) > 1 else 2
+        if len(argv) < 2:
+            print("usage: cli.py show <preset>", file=sys.stderr)
+            return 2
+        return show(argv[1])
     print(__doc__)
     return 2
 
