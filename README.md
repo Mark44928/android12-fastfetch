@@ -201,7 +201,7 @@ Tiny tools from the same family:
 ## License
 
 [MIT](LICENSE) — free to reuse, fork, or adapt. See [CONTRIBUTING.md](CONTRIBUTING.md)
-to contribute; this project follows the standard [Code of Conduct](CODE_OF_CONDUCT.md).
+to contribute.
 
 ---
 
